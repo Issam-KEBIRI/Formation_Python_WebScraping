@@ -1,0 +1,14 @@
+# Secrets et variables d'environnement
+.env
+.env.*
+
+# Dépendances et dossiers système
+node_modules/
+__pycache__/
+.DS_Store
+
+# Autres fichiers
+**/Python Web Scraping cours.pdf
+**/Python Web Scraping présentation.odp
+**/python_webscraping.ipynb
+**/python_webscraping.html
