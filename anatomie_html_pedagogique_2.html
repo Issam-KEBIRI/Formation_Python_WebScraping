@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<!-- ==========================================================================
+     GUIDE INTERACTIF & PÉDAGOGIQUE : SYNTAXE ET PRINCIPES DU HTML POUR LE SCRAPING
+     Auteur : Issam KEBIRI — Formation Python Web Scraping
+     Usage  : Ouvrir dans VS Code (coloration syntaxique + repliage des blocs)
+              (HTML + CSS externe + JS externe) fonctionner ensemble !
+     ========================================================================== -->
+
+<!-- 1. <!DOCTYPE html> : Déclaration obligatoire tout en haut du fichier.
+        Elle indique au navigateur que ce document utilise le standard HTML5 moderne. -->
+<html lang="fr">
+<!-- 2. <html> : La balise RACINE (le parent suprême de tout l'arbre DOM).
+        - 'lang="fr"' est un ATTRIBUT (clé="valeur") qui précise la langue du document. -->
+
+<!-- ==========================================================================
+     SECTION <head> : LES MÉTADONNÉES INVISIBLES (Le cerveau de la page)
+     Rien de ce qui est dans <head> ne s'affiche dans la fenêtre principale,
+     sauf le <title> dans l'onglet du navigateur.
+     ========================================================================== -->
+<head>
+    <!-- Encodage des caractères : UTF-8 permet d'afficher les accents (é, à, ç) et symboles (€, £).
+         En Web Scraping, c'est l'équivalent de : response.encoding = "utf-8" -->
+    <meta charset="UTF-8">
+
+    <!-- Adaptation aux écrans mobiles / tablettes -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Titre affiché dans l'onglet du navigateur -->
+    <title>Anatomie du HTML5 — Support Pédagogique Web Scraping</title>
+
+    <!-- LIEN VERS LE FICHIER CSS EXTERNE (Attention : le nom doit correspondre exactement !) -->
+    <link rel="stylesheet" href="selecteurs_css_pedagogique_2.css">
+
+    <!-- Balise <style> : Contient uniquement la mise en page structurelle interne.
+         Toutes les décorations de démonstration (bordure bleue, podium, majuscules,
+         et les effets visuels de liaison) viennent du fichier CSS externe ! -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            background-color: #f8fafc;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header, section, footer {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        h1 { color: #0f172a; border-bottom: 3px solid #2563eb; padding-bottom: 8px; }
+        h2 { color: #1d4ed8; margin-top: 0; }
+        .badge-info {
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .grille-produits {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .carte-livre {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 15px;
+            width: 260px;
+            background-color: #f1f5f9;
+        }
+        .prix {
+            color: #15803d;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .stock-dispo { color: #0369a1; font-size: 0.9em; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        caption {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: left;
+        }
+        thead { background-color: #1e3a8a; color: white; }
+        tr.podium { background-color: #fef9c3; font-weight: bold; }
+        .piege-robot { display: none; }
+    </style>
+</head>
+
+<!-- ==========================================================================
+     SECTION <body> : LE CONTENU VISIBLE DE LA PAGE (Ce que l'utilisateur voit
+     et ce que nos scripts Python BeautifulSoup / lxml / Selenium vont extraire)
+     ========================================================================== -->
+<body>
+
+    <!-- ----------------------------------------------------------------------
+         BLOC 0 : BANDEAU VISUEL DE DIAGNOSTIC
+         ---------------------------------------------------------------------- -->
+    <section id="panneau-liaison">
+        <h2>Statut de Liaison des 3 Fichiers (HTML + CSS + JS)</h2>
+        <div class="grille-statuts">
+            <div class="statut-item statut-html">
+                <strong>1. HTML5 :</strong> Actif (Structure de la page chargée)
+            </div>
+            <!-- Cet encadré est stylisé UNIQUEMENT dans selecteurs_css_pedagogique_2.css -->
+            <div class="statut-item statut-css">
+                <strong>2. CSS Externe :</strong> <span class="texte-css-statut">NON CHARGÉ (vérifiez le href)</span>
+            </div>
+            <!-- Cet encadré est rempli dynamiquement par dynamique_js_pedagogique_2.js -->
+            <div class="statut-item statut-js" id="statut-js-box">
+                <strong>3. JavaScript Externe :</strong> En attente d'exécution...
+            </div>
+        </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------------
+         BLOC 1 : EN-TÊTE ET NAVIGATION (<header>, <nav>, <ul>, <li>, <a>)
+         ---------------------------------------------------------------------- -->
+    <header id="haut-de-page">
+        <span class="badge-info">Module 2 — Anatomie du Web</span>
+        <h1>Comprendre la Syntaxe HTML5 et l'Arbre DOM</h1>
+        <p>
+            Ce fichier est conçu pour être lu dans <strong>VS Code</strong> (pour étudier le code)
+            et ouvert dans un navigateur avec <strong>F12 (Inspecter)</strong> pour tester vos sélecteurs CSS et XPath.
+        </p>
+
+        <!-- <nav> : Zone de navigation contenant une liste à puces <ul> de liens <a> -->
+        <nav aria-label="Menu principal">
+            <ul>
+                <!-- href="#section-balises" : Lien interne (ancre) vers un id de la même page -->
+                <li><a href="#section-balises">1. Balises &amp; Attributs</a></li>
+                <li><a href="#section-dom">2. Arbre DOM (Parent / Enfant)</a></li>
+                <li><a href="#section-tableaux">3. Anatomie d'un Tableau</a></li>
+                <li><a href="#section-pieges">4. Pièges Anti-Bot (Honeypot)</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- <main> : Conteneur sémantique principal de la page -->
+    <main>
+
+        <!-- ------------------------------------------------------------------
+             BLOC 2 : LES BALISES ET LES ATTRIBUTS (La grammaire de base)
+             ------------------------------------------------------------------ -->
+        <section id="section-balises">
+            <h2>1. Syntaxe d'une Balise et Rôle des Attributs</h2>
+
+            <!-- RÈGLE 1 : Une balise va presque toujours par paire :
+                 <balise_ouvrante attribut="valeur">Contenu texte</balise_fermante> -->
+            <p>
+                En HTML, le texte est encadré par des <strong>balises</strong>.
+                Certaines balises mettent en valeur du texte, comme <em>l'italique</em> ou <strong>le gras</strong>.
+            </p>
+
+            <!-- RÈGLE 2 : Les deux attributs les plus importants en Web Scraping :
+                 - id="..."    : Identifiant UNIQUE sur toute la page (ciblé avec # en CSS)
+                 - class="..." : Étiquette RÉUTILISABLE sur plusieurs éléments (ciblée avec . en CSS) -->
+            <div id="bloc-unique-demo" class="encadre-exemple" data-version="2026" data-categorie="tutoriel">
+                <p>
+                    Ce bloc possède un <code>id="bloc-unique-demo"</code>, une <code>class="encadre-exemple"</code>,
+                    et des attributs personnalisés <code>data-version="2026"</code> très fréquents sur les sites modernes !
+                </p>
+            </div>
+
+            <!-- RÈGLE 3 : Les balises auto-fermantes (pas de balise de fin) : <img>, <br>, <hr>, <input> -->
+            <p>
+                Voici un lien externe vers un bac à sable de scraping :
+                <!-- href = URL de destination | target="_blank" = ouvre dans un nouvel onglet -->
+                <a href="https://books.toscrape.com/" target="_blank" rel="noopener">Visiter Books to Scrape</a>
+            </p>
+        </section>
+
+        <!-- ------------------------------------------------------------------
+             BLOC 3 : RELATIONS PARENT / ENFANT / FRÈRE (L'Arbre DOM)
+             ------------------------------------------------------------------ -->
+        <section id="section-dom">
+            <h2>2. Hiérarchie DOM : Parent, Enfant et Frère</h2>
+            <p>
+                Quand une balise est placée à l'intérieur d'une autre, on parle d'imbrication :
+                la balise extérieure est le <strong>Parent</strong>, les balises intérieures sont ses <strong>Enfants</strong>,
+                et deux enfants au même niveau sont <strong>Frères (Siblings)</strong>.
+            </p>
+
+            <!-- PARENT GLOBAL : <div class="grille-produits"> -->
+            <div class="grille-produits">
+
+                <!-- ENFANT 1 (et Parent des informations du Livre 1)
+                     Remarque visuelle : la bordure gauche bleue épaisse vient du CSS externe (article[data-id="101"]) ! -->
+                <article class="carte-livre" data-id="101">
+                    <!-- Enfant de <article> -->
+                    <h3><a href="catalogue/python-data-science.html" title="Python pour la Data Science">Python Data Science</a></h3>
+                    <!-- Frère de <h3> -->
+                    <p class="prix">29.90 €</p>
+                    <!-- Frère de <p class="prix"> -->
+                    <p class="stock-dispo">En stock (14 disponibles)</p>
+                </article>
+
+                <!-- ENFANT 2 (Frère de l'article 101, même structure HTML répétée) -->
+                <article class="carte-livre" data-id="102">
+                    <h3><a href="catalogue/web-scraping-pro.html" title="Maîtriser le Web Scraping">Web Scraping Pro</a></h3>
+                    <p class="prix">34.50 €</p>
+                    <p class="stock-dispo">En stock (7 disponibles)</p>
+                </article>
+
+                <!-- ENFANT 3 : Sera injecté automatiquement ici par le fichier JavaScript externe ! -->
+
+            </div>
+
+            <!-- Bouton interactif relié à la fonction configurerBoutonChargerPlus() du fichier JS -->
+            <div style="margin-top: 15px;">
+                <button id="btn-charger-plus" type="button">
+                    + Simuler un chargement JS (Ajouter un livre dynamiquement)
+                </button>
+            </div>
+
+            <!-- Astuce Console Chrome (F12 -> Console) à tester sur cette page :
+                 1. CSS   : $$('article.carte-livre .prix')
+                 2. XPath : $x('//article[@data-id="102"]/h3/a/text()') -->
+        </section>
+
+        <!-- ------------------------------------------------------------------
+             BLOC 4 : ANATOMIE D'UN TABLEAU HTML (<table>, <thead>, <tbody>, <tr>, <th>, <td>)
+             ------------------------------------------------------------------ -->
+        <section id="section-tableaux">
+            <h2>3. Anatomie Complète d'un Tableau HTML (&lt;table&gt;)</h2>
+            <p>
+                Les tableaux HTML sont très fréquents sur Wikipédia ou les sites institutionnels.
+                En Python, <code>pandas.read_html()</code> sait les lire automatiquement !
+            </p>
+
+            <!-- <table> : Conteneur principal du tableau -->
+            <table id="classement-ligue1">
+                <!-- <caption> : Légende / titre officiel du tableau -->
+                <caption>Extrait du Classement — Saison Régulière</caption>
+
+                <!-- <thead> : En-tête du tableau (noms des colonnes) -->
+                <thead>
+                    <tr> <!-- <tr> = Table Row (une ligne du tableau) -->
+                        <th>Rang</th>   <!-- <th> = Table Header (cellule titre en gras) -->
+                        <th>Équipe</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+
+                <!-- <tbody> : Corps du tableau (les données ligne par ligne) -->
+                <tbody>
+                    <tr class="podium">
+                        <td>1</td>          <!-- <td> = Table Data (cellule de donnée) -->
+                        <td>Paris SG</td>
+                        <td>68</td>
+                    </tr>
+                    <tr class="podium">
+                        <td>2</td>
+                        <td>AS Monaco</td>
+                        <td>58</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Stade Brestois</td>
+                        <td>53</td>
+                    </tr>
+                </tbody>
+
+                <!-- <tfoot> : Pied de tableau optionnel (totaux, moyennes, notes) -->
+                <tfoot>
+                    <tr>
+                        <td colspan="3">Source : Exemple pédagogique HTML5</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </section>
+
+        <!-- ------------------------------------------------------------------
+             BLOC 5 : PIÈGE ANTI-BOT DANS LE HTML (Honeypot / Pot de miel)
+             ------------------------------------------------------------------ -->
+        <section id="section-pieges">
+            <h2>4. Piège Classique : Le Lien Caché (Honeypot)</h2>
+            <p>
+                À l'écran, vous ne voyez aucun lien ci-dessous. Pourtant, dans le code HTML,
+                un lien invisible avec <code>display: none</code> attend les robots qui aspirent aveuglément toutes les balises <code>&lt;a&gt;</code> !
+            </p>
+
+            <!-- Ce lien est masqué visuellement par la classe CSS .piege-robot { display: none; } -->
+            <a href="/piege-ban-automatique" class="piege-robot">Ne pas cliquer — Piège à robots</a>
+        </section>
+
+    </main>
+
+    <!-- ----------------------------------------------------------------------
+         BLOC 6 : PIED DE PAGE (<footer>)
+         ---------------------------------------------------------------------- -->
+    <footer>
+        <p>
+            <a href="#haut-de-page">↑ Retour en haut de la page</a> —
+            Support de cours Python Web Scraping (Issam KEBIRI)
+        </p>
+    </footer>
+
+    <!-- LIEN VERS LE FICHIER JAVASCRIPT EXTERNE (Attention : le nom doit correspondre exactement !) -->
+    <script src="dynamique_js_pedagogique_2.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+/* ============================================================================
+   GUIDE INTERACTIF & PÉDAGOGIQUE : SYNTAXE ET SÉLECTEURS CSS POUR LE SCRAPING
+   Auteur : Issam KEBIRI — Formation Python Web Scraping
+   Usage  : Ouvrir dans VS Code (coloration syntaxique + repliage des blocs)
+            ET relier/tester avec 'anatomie_html_pedagogique_2.html' dans Chrome/Edge
+            via la console F12 avec la commande : $$('votre_selecteur_css')
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   0. PREUVE VISUELLE DE LIAISON AVEC LE FICHIER HTML
+      Si ce fichier CSS est bien chargé par 'anatomie_html_pedagogique_2.html',
+      le bandeau en haut de page passe au vert et masque le texte d'erreur !
+   ---------------------------------------------------------------------------- */
+#panneau-liaison {
+    border: 2px solid #2563eb;
+    background-color: #eff6ff;
+}
+
+.grille-statuts {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.statut-item {
+    flex: 1;
+    min-width: 240px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #94a3b8;
+    background-color: #ffffff;
+}
+
+.statut-html {
+    border-left: 5px solid #e34f26;
+}
+
+/* Preuve visuelle que le CSS externe est actif : bordure verte + message injecté via ::after */
+.statut-css {
+    border-left: 5px solid #16a34a;
+    background-color: #f0fdf4;
+}
+
+.statut-css .texte-css-statut {
+    display: none; /* Masque le message "NON CHARGÉ" du HTML */
+}
+
+.statut-css::after {
+    content: "Connecté (selecteurs_css_pedagogique_2.css chargé !)";
+    color: #15803d;
+    font-weight: bold;
+}
+
+/* Style du bouton interactif JS */
+#btn-charger-plus {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#btn-charger-plus:hover {
+    background-color: #1d4ed8;
+}
+
+
+/* ----------------------------------------------------------------------------
+   1. ANATOMIE D'UNE RÈGLE CSS (Comment les développeurs stylisent la page)
+   ----------------------------------------------------------------------------
+   Syntaxe générale :
+   selecteur {
+       propriete: valeur; 
+   }
+   
+   En Web Scraping, la partie entre accolades { ... } (couleurs, marges, polices)
+   ne nous intéresse presque pas. Ce qui nous intéresse, c'est le SÉLECTEUR
+   avant l'accolade, car c'est exactement cette adresse que nous passons à :
+   - BeautifulSoup : soup.select("votre_selecteur")
+   - Selenium      : driver.find_elements(By.CSS_SELECTOR, "votre_selecteur")
+   - Scrapy        : response.css("votre_selecteur")
+   ---------------------------------------------------------------------------- */
+
+
+/* ============================================================================
+   2. LES 4 SÉLECTEURS DE BASE (Les briques élémentaires)
+   ============================================================================ */
+
+/* A. Sélecteur de BALISE (Type Selector) : cible toutes les balises <p> */
+p {
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+/* B. Sélecteur de CLASSE (Class Selector) : commence toujours par un POINT (.)
+      Cible tous les éléments ayant class="carte-livre".
+      -> En scraping, c'est LE sélecteur le plus courant pour extraire une liste
+         d'articles, de produits ou de résultats ! */
+.carte-livre {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 15px;
+    background-color: #f1f5f9;
+}
+
+/* Astuce : Une balise peut avoir PLUSIEURS classes séparées par un espace,
+   ex: <p class="star-rating Three">. En CSS, on les colle sans espace : */
+.star-rating.Three {
+    color: #f59e0b;
+}
+
+/* C. Sélecteur d'IDENTIFIANT (ID Selector) : commence toujours par un DIÈSE (#)
+      Cible l'UNIQUE élément ayant id="classement-ligue1".
+      -> En scraping, idéal pour isoler le bloc principal avant d'extraire ses enfants. */
+#classement-ligue1 {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+/* D. Sélecteur UNIVERSEL (*) : cible absolument toutes les balises de la page */
+* {
+    box-sizing: border-box;
+}
+
+
+/* ============================================================================
+   3. LES COMBINATEURS (Naviguer dans la hiérarchie Parent -> Enfant -> Frère)
+   ============================================================================ */
+
+/* A. Descendant quelconque (ESPACE) :
+      Cible tous les <a> situés n'importe où à l'intérieur de <article class="carte-livre">
+      (même s'ils sont encapsulés dans un <h3>).
+      Test Console F12 : $$('article.carte-livre a') */
+article.carte-livre a {
+    text-decoration: none;
+    color: #1d4ed8;
+}
+
+/* B. Enfant DIRECT (Chevron >) :
+      Cible uniquement les <p class="prix"> qui sont enfants DIRECTS de .carte-livre
+      (pas les petits-enfants). Plus strict et moins fragile !
+      Test Console F12 : $$('.carte-livre > p.prix') */
+.carte-livre > p.prix {
+    color: #15803d;
+    font-weight: bold;
+}
+
+/* C. Frère ADJACENT (Plus +) :
+      Cible le <p> qui suit IMMÉDIATEMENT un <h3> au même niveau hiérarchique.
+      Très utile quand un paragraphe n'a ni id ni class, mais suit toujours un titre !
+      Test Console F12 : $$('article.carte-livre h3 + p') */
+article.carte-livre h3 + p {
+    margin-top: 8px;
+}
+
+/* D. Groupement de sélecteurs (Virgule ,) :
+      Applique la règle à plusieurs sélecteurs distincts (équivalent d'un OU logique). */
+h1, h2, caption {
+    font-weight: bold;
+}
+
+
+/* ============================================================================
+   4. LES SÉLECTEURS D'ATTRIBUTS (Crochets [...] — L'arme secrète du scraper)
+   ============================================================================ */
+
+/* A. Présence d'un attribut : cible toutes les balises possédant l'attribut data-id */
+[data-id] {
+    position: relative;
+}
+
+/* B. Valeur EXACTE (=) : cible uniquement l'article dont data-id vaut "101"
+      (Preuve visuelle : la carte 101 a une bordure gauche bleue épaisse !)
+      Test Console F12 : $$('article[data-id="101"]') */
+article[data-id="101"] {
+    border-left: 5px solid #2563eb;
+}
+
+/* C. Commence par (^=) : très utile pour filtrer les liens externes ou internes !
+      Cible tous les liens <a> dont l'URL commence par "https://" */
+a[href^="https://"] {
+    font-weight: 600;
+}
+
+/* D. Finit par ($=) : idéal pour repérer les liens vers des fichiers (PDF, images) !
+      Cible tous les liens <a> pointant vers un fichier .html ou .pdf */
+a[href$=".html"] {
+    color: #0369a1;
+}
+
+/* E. Contient (*=) : cible toute URL contenant le mot-clé "catalogue" */
+a[href*="catalogue"] {
+    font-style: italic;
+}
+
+
+/* ============================================================================
+   5. LES PSEUDO-CLASSES STRUCTURELLES (Cibler selon la position)
+   ============================================================================ */
+
+/* A. :first-child et :last-child : premier ou dernier enfant d'un parent */
+tbody tr:first-child {
+    border-top: 2px solid #1e3a8a;
+}
+
+/* B. :nth-child(n) : cible le n-ième enfant (numérotation à partir de 1 !).
+      Ex : cibler la 2e colonne (le nom de l'équipe) de chaque ligne du tableau :
+      Test Console F12 : $$('#classement-ligue1 tbody tr td:nth-child(2)') */
+#classement-ligue1 tbody tr td:nth-child(2) {
+    font-weight: bold;
+}
+
+/* C. :not(...) : exclure des éléments indésirables !
+      Ex : sélectionner tous les liens <a> SAUF les liens pièges (.piege-robot) :
+      Test Console F12 : $$('a:not(.piege-robot)') */
+a:not(.piege-robot) {
+    cursor: pointer;
+}
+
+
+/* ============================================================================
+   6. PROPRIÉTÉS CSS QUI IMPACTENT DIRECTEMENT LE WEB SCRAPING
+   ============================================================================ */
+
+/* Piège Honeypot : display: none masque l'élément visuellement à l'écran,
+   mais la balise reste bien présente dans le code HTML téléchargé par requests ! */
+.piege-robot {
+    display: none;
+}
+
+/* text-transform: uppercase affiche le texte en MAJUSCULES à l'écran via CSS,
+   alors que dans le HTML brut (BeautifulSoup), le texte reste en minuscules ! */
+.badge-info {
+    text-transform: uppercase;
+}

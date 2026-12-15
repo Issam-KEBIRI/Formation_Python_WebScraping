@@ -1,0 +1,48 @@
+# ============================================================================
+# FICHIER ROBOTS.TXT — PROTOCOLE D'EXCLUSION DES ROBOTS
+# Auteur : Issam KEBIRI — Formation Python Web Scraping (Module 5 & Page 9)
+# Emplacement standard : Toujours à la racine du site (ex: https://monsite.fr/robots.txt)
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# 1. RÈGLES GÉNÉRALES POUR TOUS LES ROBOTS (User-agent: *)
+# ----------------------------------------------------------------------------
+User-agent: *
+
+# Autoriser explicitement l'exploration du catalogue et de la page de démo
+Allow: /catalogue/
+Allow: /anatomie_html_pedagogique_2.html
+
+# Interdire l'accès aux espaces privés, pages de connexion et au piège Honeypot !
+# (Rappel : le lien /piege-ban-automatique est caché en CSS dans notre page HTML)
+Disallow: /piege-ban-automatique
+Disallow: /admin/
+Disallow: /compte-utilisateur/
+Disallow: /panier/
+
+# Délai de courtoisie demandé entre deux requêtes HTTP (en secondes)
+# -> Équivalent en Python à : time.sleep(2)
+Crawl-delay: 2
+
+
+# ----------------------------------------------------------------------------
+# 2. RÈGLES SPÉCIFIQUES POUR UN ROBOT IDENTIFIÉ (Exemple : notre scraper)
+# ----------------------------------------------------------------------------
+User-agent: FormationPythonScraper
+Allow: /catalogue/
+Disallow: /piege-ban-automatique
+Crawl-delay: 1
+
+
+# ----------------------------------------------------------------------------
+# 3. BLOCAGE TOTAL D'UN ROBOT AGRESSIF OU D'UN CRAWLER IA
+# ----------------------------------------------------------------------------
+User-agent: BadBotScraper
+Disallow: /
+
+
+# ----------------------------------------------------------------------------
+# 4. PLAN DU SITE (Sitemap XML)
+# Indique aux robots où trouver la liste officielle de toutes les URLs publiques
+# ----------------------------------------------------------------------------
+Sitemap: https://monsite.fr/sitemap.xml
